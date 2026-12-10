@@ -3,12 +3,15 @@ package com.zacmods.multibench;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.ContainerHelper;
-import net.minecraft.world.Containers;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -16,7 +19,8 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 /**
  * Holds the workstation blocks put into a Multibench (one slot each, see {@link Station#slot()})
- * and remembers which station was used last, so the bench reopens on it.
+ * and remembers which station was used last, so the bench reopens on it. When the bench is
+ * broken, the workstations stay inside the dropped item.
  *
  * <p>Hoppers can't reach the slots: workstations only go in and out by hand.
  */
@@ -113,14 +117,41 @@ public class MultibenchBlockEntity extends BlockEntity implements WorldlyContain
 		lastStation = station != null && station != Station.MANAGE ? station : Station.CRAFTING;
 	}
 
-	/** Breaking the bench drops the workstations inside it. */
-	@Override
-	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-		if (level != null) {
-			Containers.dropContents(level, pos, this);
-		}
+	// ---------------------------------------------------------------- carrying it
 
-		super.preRemoveSideEffects(pos, state);
+	/*
+	 * Like a shulker box: breaking the bench gives an item that still holds its workstations
+	 * (the loot table copies this component), and placing that item puts them back in.
+	 */
+
+	@Override
+	protected void applyImplicitComponents(DataComponentGetter components) {
+		super.applyImplicitComponents(components);
+		items.clear();
+		components.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(items);
+
+		// Only the right workstation in each slot, one of it. (An item made with commands could hold anything.)
+		for (int slot = 0; slot < items.size(); slot++) {
+			ItemStack stack = items.get(slot);
+
+			if (!Station.forSlot(slot).accepts(stack)) {
+				items.set(slot, ItemStack.EMPTY);
+			} else if (stack.getCount() > 1) {
+				items.set(slot, stack.copyWithCount(1));
+			}
+		}
+	}
+
+	@Override
+	protected void collectImplicitComponents(DataComponentMap.Builder builder) {
+		super.collectImplicitComponents(builder);
+		builder.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(items));
+	}
+
+	@Override
+	public void removeComponentsFromTag(ValueOutput output) {
+		super.removeComponentsFromTag(output);
+		output.discard("Items");
 	}
 
 	// ---------------------------------------------------------------- container
