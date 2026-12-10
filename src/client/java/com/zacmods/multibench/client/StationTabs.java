@@ -57,9 +57,9 @@ public final class StationTabs {
 		int column = 0;
 
 		for (Tab tab : tabs) {
-			tab.visible = tab.station.isIn(installed);
+			tab.setVisible(tab.station.isIn(installed));
 
-			if (tab.visible) {
+			if (tab.isVisible()) {
 				tab.column = column++;
 			}
 
