@@ -26,14 +26,3 @@ jobs:
         with:
           name: zacs-multibench-jar
           path: build/libs/
-      # TEMPORARY: prints Minecraft method signatures to the log while the mod is being written.
-      - name: api probe
-        if: always()
-        run: |
-          JARS=$(find ~/.gradle/caches/fabric-loom/minecraftMaven -name 'minecraft-*deobf*.jar' -not -name '*sources*' 2>/dev/null | sort -u)
-          CP=$(echo "$JARS" | tr '\n' ':')
-          for j in $JARS; do unzip -p $j data/minecraft/loot_table/blocks/shulker_box.json 2>/dev/null | sed 's/^/PROBEJSON /'; done
-          for c in net.minecraft.world.item.component.ItemContainerContents net.minecraft.core.component.DataComponentGetter net.minecraft.world.item.ItemStack; do
-            echo "PROBE===== $c"; javap -p -cp "$CP" "$c" | grep -v lambda | sed 's/^/PROBE /' || true
-          done
-          echo "PROBE===== ShulkerBoxBlockEntity code"; javap -c -p -cp "$CP" net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity | sed 's/^/PROBE /' | grep -A40 "Implicit\|removeComponents" || true

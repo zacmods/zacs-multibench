@@ -19,7 +19,9 @@ By ZacMods. A Fabric mod for Minecraft **26.4**. One block that replaces your cr
 - Hold a workstation block and right-click the Multibench. It goes in.
 - Or click the last tab (**Workstations**) and put the blocks into their slots. Each slot shows a faded picture of the block it takes.
 
-To take one out, open the **Workstations** tab and pick it up out of its slot. Breaking the Multibench drops it along with every workstation inside.
+To take one out, open the **Workstations** tab and pick it up out of its slot.
+
+**Carrying it.** Break the Multibench and its workstations stay inside, like a shulker box. Pick it up, place it somewhere else, and everything is ready to use. Its tooltip lists what's inside. Explosions don't destroy it.
 
 **Switching.** Every station inside gets a tab along the top of the screen. Click a tab to switch. Items left in a crafting grid or anvil go back to your inventory when you switch, as if you'd closed the screen.
 
