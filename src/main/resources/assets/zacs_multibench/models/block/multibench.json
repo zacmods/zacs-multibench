@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "zacs_multibench:block/multibench_side",
+    "up": "zacs_multibench:block/multibench_top",
+    "down": "zacs_multibench:block/multibench_bottom",
+    "north": "zacs_multibench:block/multibench_front",
+    "south": "zacs_multibench:block/multibench_front",
+    "east": "zacs_multibench:block/multibench_side",
+    "west": "zacs_multibench:block/multibench_side"
+  }
+}

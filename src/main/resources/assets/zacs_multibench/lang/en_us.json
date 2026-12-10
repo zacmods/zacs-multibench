@@ -1,0 +1,7 @@
+{
+  "block.zacs_multibench.multibench": "Multibench",
+  "item.zacs_multibench.multibench": "Multibench",
+  "container.zacs_multibench.workstations": "Workstations",
+  "gui.zacs_multibench.hint": "Click a tab above to switch",
+  "gui.zacs_multibench.empty_slot": "Put a %s here"
+}

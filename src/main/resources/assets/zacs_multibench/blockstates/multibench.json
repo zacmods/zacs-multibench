@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "zacs_multibench:block/multibench"
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+	"schemaVersion": 1,
+	"id": "zacs_multibench",
+	"version": "${version}",
+	"name": "Zac's Multibench",
+	"description": "One block that holds your crafting table, stonecutter, smithing table, loom, cartography table, grindstone, anvil and enchanting table. Switch between them with tabs.",
+	"authors": [
+		"ZacMods"
+	],
+	"contact": {},
+	"license": "MIT",
+	"icon": "assets/zacs_multibench/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.zacmods.multibench.MultibenchMod"
+		],
+		"client": [
+			"com.zacmods.multibench.client.MultibenchClient"
+		]
+	},
+	"mixins": [
+		{
+			"config": "zacs_multibench.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
