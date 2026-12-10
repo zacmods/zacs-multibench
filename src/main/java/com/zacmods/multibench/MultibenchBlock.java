@@ -2,17 +2,15 @@ package com.zacmods.multibench;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -56,16 +54,12 @@ public class MultibenchBlock extends BaseEntityBlock {
 			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		}
 
-		SoundEvent sound = stack.getItem() instanceof BlockItem blockItem
-				? blockItem.getBlock().defaultBlockState().getSoundType().getPlaceSound()
-				: SoundType.WOOD.getPlaceSound();
-
 		if (!bench.tryInstall(stack)) {
 			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		}
 
 		stack.consume(1, player);
-		level.playSound(null, pos, sound, SoundSource.BLOCKS, 1.0F, 1.0F);
+		level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 1.0F, 1.0F);
 		return InteractionResult.SUCCESS;
 	}
 }
