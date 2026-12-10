@@ -148,6 +148,14 @@ public class MultibenchBlockEntity extends BlockEntity implements WorldlyContain
 		builder.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(items));
 	}
 
+	/**
+	 * Minecraft spills the contents of any block that holds items when it's removed. Shulker boxes
+	 * turn that off, and so does the Multibench: the workstations leave inside the dropped item.
+	 */
+	@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+	}
+
 	@Override
 	public void removeComponentsFromTag(ValueOutput output) {
 		super.removeComponentsFromTag(output);
