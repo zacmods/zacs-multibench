@@ -26,12 +26,3 @@ jobs:
         with:
           name: zacs-multibench-jar
           path: build/libs/
-      # TEMPORARY: checks how vanilla handles removing container blocks.
-      - name: api probe
-        if: always()
-        run: |
-          JARS=$(find ~/.gradle/caches/fabric-loom/minecraftMaven -name 'minecraft-*deobf*.jar' -not -name '*sources*' 2>/dev/null | sort -u)
-          CP=$(echo "$JARS" | tr '\n' ':')
-          for c in net.minecraft.world.level.block.entity.BlockEntity net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity net.minecraft.world.Containers; do
-            echo "PROBE===== $c"; javap -c -p -cp "$CP" "$c" | grep -A25 "preRemoveSideEffects\|void dropItemStack" | sed 's/^/PROBE /' || true
-          done
