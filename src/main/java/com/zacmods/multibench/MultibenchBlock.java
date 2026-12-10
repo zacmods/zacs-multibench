@@ -1,7 +1,5 @@
 package com.zacmods.multibench;
 
-import com.mojang.serialization.MapCodec;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -25,15 +23,8 @@ import net.minecraft.world.phys.BlockHitResult;
  * Sneak-right-click with a block places the block as normal.
  */
 public class MultibenchBlock extends BaseEntityBlock {
-	public static final MapCodec<MultibenchBlock> CODEC = simpleCodec(MultibenchBlock::new);
-
 	public MultibenchBlock(Properties properties) {
 		super(properties);
-	}
-
-	@Override
-	protected MapCodec<? extends BaseEntityBlock> codec() {
-		return CODEC;
 	}
 
 	@Override

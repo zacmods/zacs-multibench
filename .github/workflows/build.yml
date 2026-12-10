@@ -30,9 +30,11 @@ jobs:
       - name: api probe
         if: always()
         run: |
-          JARS=$(find ~/.gradle .gradle -name 'minecraft-*.jar' -not -name '*sources*' 2>/dev/null | sort -u)
-          echo "$JARS"
+          JARS=$(find ~/.gradle/caches/fabric-loom/minecraftMaven -name 'minecraft-*deobf*.jar' -not -name '*sources*' 2>/dev/null | sort -u)
           CP=$(echo "$JARS" | tr '\n' ':')
-          for c in net.minecraft.client.gui.GuiGraphicsExtractor net.minecraft.client.gui.screens.inventory.AbstractContainerScreen net.minecraft.client.gui.screens.inventory.HopperScreen net.minecraft.client.gui.components.Button net.minecraft.world.level.block.entity.BlockEntity net.minecraft.world.Container net.minecraft.world.inventory.AnvilMenu net.minecraft.world.inventory.ItemCombinerMenu net.minecraft.world.inventory.CraftingMenu net.minecraft.world.level.block.BaseEntityBlock net.minecraft.world.level.storage.ValueInput net.minecraft.world.ContainerHelper; do
-            echo "PROBE===== $c"; javap -p -cp "$CP" $c | sed 's/^/PROBE /' || true
+          for j in $JARS; do unzip -l $j | grep -iE 'SoundType|/Slot[A-Z$.]|SlotWidget' | sed 's/^/PROBELIST /'; done
+          for c in net.minecraft.world.inventory.Slot 'net.minecraft.world.inventory.Slot$Section' net.minecraft.world.inventory.AbstractContainerMenu net.minecraft.world.inventory.ContainerLevelAccess net.minecraft.world.inventory.StonecutterMenu net.minecraft.world.inventory.SmithingMenu net.minecraft.world.inventory.LoomMenu net.minecraft.world.inventory.CartographyTableMenu net.minecraft.world.inventory.GrindstoneMenu net.minecraft.world.inventory.EnchantmentMenu net.minecraft.world.inventory.MenuType net.minecraft.client.gui.components.inventory.SlotWidget net.minecraft.client.gui.screens.Screen net.minecraft.client.gui.components.AbstractWidget net.minecraft.client.gui.components.AbstractButton net.minecraft.world.level.block.Block net.minecraft.world.level.block.state.BlockBehaviour 'net.minecraft.world.level.block.state.BlockBehaviour$BlockStateBase' net.minecraft.world.level.Level net.minecraft.world.entity.player.Player net.minecraft.world.item.ItemStack net.minecraft.world.InteractionResult net.minecraft.world.item.BlockItem 'net.minecraft.world.item.Item$Properties' net.minecraft.server.level.ServerPlayer net.minecraft.world.MenuProvider net.minecraft.world.SimpleContainer net.minecraft.world.Containers net.minecraft.world.WorldlyContainer net.minecraft.client.gui.screens.inventory.CraftingScreen net.minecraft.client.gui.screens.MenuScreens; do
+            echo "PROBE===== $c"; javap -p -cp "$CP" "$c" | grep -v lambda | sed 's/^/PROBE /' || true
           done
+          echo "PROBE===== HopperMenu code"; javap -c -p -cp "$CP" net.minecraft.world.inventory.HopperMenu | sed 's/^/PROBE /' || true
+          echo "PROBE===== HopperScreen code"; javap -c -p -cp "$CP" net.minecraft.client.gui.screens.inventory.HopperScreen | sed 's/^/PROBE /' || true
