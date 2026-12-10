@@ -26,13 +26,3 @@ jobs:
         with:
           name: zacs-multibench-jar
           path: build/libs/
-      # TEMPORARY: prints Minecraft method signatures to the log while the mod is being written.
-      - name: api probe
-        if: always()
-        run: |
-          JARS=$(find ~/.gradle/caches/fabric-loom/minecraftMaven -name 'minecraft-*deobf*.jar' -not -name '*sources*' 2>/dev/null | sort -u)
-          CP=$(echo "$JARS" | tr '\n' ':')
-          for j in $JARS; do unzip -l $j | grep -iE 'block/sounds/' | sed 's/^/PROBELIST /'; done
-          for c in net.minecraft.sounds.SoundEvents net.minecraft.world.level.block.sounds.BlockSoundSet; do
-            echo "PROBE===== $c"; javap -p -cp "$CP" "$c" | grep -v lambda | sed 's/^/PROBE /' || true
-          done
