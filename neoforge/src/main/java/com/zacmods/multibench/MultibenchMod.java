@@ -143,7 +143,7 @@ public class MultibenchMod {
 		}
 
 		@Override
-		public boolean shouldCloseCurrentScreen() {
+		public boolean shouldTriggerClientSideContainerClosingOnOpen() {
 			return !switching;
 		}
 	}
