@@ -54,9 +54,9 @@ public final class StationTabs {
 		int column = 0;
 
 		for (Tab tab : tabs) {
-			tab.visible = tab.station.isIn(installed);
+			tab.show(tab.station.isIn(installed));
 
-			if (tab.visible) {
+			if (tab.shown()) {
 				tab.column = column++;
 			}
 
@@ -74,6 +74,16 @@ public final class StationTabs {
 			this.station = station;
 			this.icon = station.icon();
 			this.active = station != current;
+		}
+
+		// The widget's visible field is public before Minecraft 26.4 and protected from 26.4 on; a
+		// subclass can reach it either way.
+		void show(boolean show) {
+			visible = show;
+		}
+
+		boolean shown() {
+			return visible;
 		}
 
 		/**
