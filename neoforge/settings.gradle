@@ -2,6 +2,12 @@
 // Build it from the repository's root folder with:  ./gradlew -p neoforge build -Pmc=26.4
 pluginManagement {
 	repositories {
+		// Google's official mirror of Maven Central, tried first: GitHub's build machines often get
+		// "429 Too Many Requests" from Maven Central itself.
+		maven {
+			name = 'MavenCentralMirror'
+			url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+		}
 		gradlePluginPortal()
 		maven {
 			name = 'NeoForged'
