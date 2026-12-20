@@ -105,7 +105,7 @@ public class WorkstationsMenu extends AbstractContainerMenu implements Multibenc
 		private final Station station;
 
 		StationSlot(Container container, int slot, int x, int y) {
-			super(container, slot, x, y, Slot.Section.CONTAINER);
+			super(container, slot, x, y);
 			this.station = Station.forSlot(slot);
 		}
 
