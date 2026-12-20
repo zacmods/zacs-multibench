@@ -53,7 +53,7 @@ The `neoforge` folder holds a NeoForge version of the same mod, for Minecraft **
 | 26.1, 26.1.1, 26.1.2 | `zacs-multibench-neoforge-1.0.0+26.1.jar` | 26.1.2.130 |
 | 26.2 | `zacs-multibench-neoforge-1.0.0+26.2.jar` | 26.2.0.95 |
 | 26.3 | `zacs-multibench-neoforge-1.0.0+26.3.jar` | 26.3.0.119 |
-| 26.4, 26.4.1 | `zacs-multibench-neoforge-1.0.0+26.4.jar` | 26.4.1.3-beta |
+| 26.4, 26.4.1 | `zacs-multibench-neoforge-1.0.0+26.4.jar` | 26.4.0.34-beta |
 
 **Building it on GitHub.** The *neoforge* workflow in the **Actions** tab builds all four on every push, then starts each one in a real server and client to check it loads. Download **zacs-multibench-neoforge-26.x** (one per Minecraft version) under *Artifacts*.
 
