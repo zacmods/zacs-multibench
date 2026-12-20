@@ -105,6 +105,8 @@ jobs:
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
           DISPLAY: ':99'
+          # GitHub's machines have no graphics card. On 26.4, let the game use software (CPU) Vulkan, as NeoForge's own client test does.
+          JAVA_TOOL_OPTIONS: ${{ matrix.mc == '26.4' && '-Drenderpearl.vulkan.allowcpudevice=true' || '' }}
         run: |
           chmod +x ../gradlew
           ../gradlew classes -Pmc=${{ matrix.mc }} --console=plain -q || { sleep 30; ../gradlew classes -Pmc=${{ matrix.mc }} --console=plain -q; }
