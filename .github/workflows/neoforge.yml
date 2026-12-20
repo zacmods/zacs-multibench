@@ -109,10 +109,6 @@ jobs:
           chmod +x ../gradlew
           ../gradlew classes -Pmc=${{ matrix.mc }} --console=plain -q || { sleep 30; ../gradlew classes -Pmc=${{ matrix.mc }} --console=plain -q; }
           mkdir -p run
-          # NeoForge's early loading window opens its own window and hands it to Minecraft; on the
-          # virtual display Minecraft 26.4 can't get an OpenGL visual from it, so start without it.
-          mkdir -p run/config
-          printf 'earlyWindowControl = false\n' > run/config/fml.toml
           printf "onboardAccessibility:false\nnarrator:0\nsoundCategory_master:0.0\npreferredGraphicsBackend:opengl\npauseOnLostFocus:false\ntutorialStep:none\n" > run/options.txt
           Xvfb :99 -screen 0 1280x720x24 > xvfb.log 2>&1 &
           sleep 2
