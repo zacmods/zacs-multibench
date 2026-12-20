@@ -44,4 +44,29 @@ To build on your own PC instead, install Java 25 and run `./gradlew build` (`gra
 
 Install **Fabric Loader 0.20.1+** for Minecraft 26.4. Put `zacs-multibench-1.0.0+26.4.jar` and **Fabric API** into your `mods` folder. On a server, the mod must be installed on both the server and every client.
 
+## NeoForge version
+
+The `neoforge` folder holds a NeoForge version of the same mod, for Minecraft **26.1, 26.2, 26.3 and 26.4**. It plays exactly like the Fabric version and uses the same textures, recipe and data. Each Minecraft version gets its own jar:
+
+| Minecraft | Jar | Built against NeoForge |
+|---|---|---|
+| 26.1, 26.1.1, 26.1.2 | `zacs-multibench-neoforge-1.0.0+26.1.jar` | 26.1.2.130 |
+| 26.2 | `zacs-multibench-neoforge-1.0.0+26.2.jar` | 26.2.0.95 |
+| 26.3 | `zacs-multibench-neoforge-1.0.0+26.3.jar` | 26.3.0.119 |
+| 26.4, 26.4.1 | `zacs-multibench-neoforge-1.0.0+26.4.jar` | 26.4.1.3-beta |
+
+**Building it on GitHub.** The *neoforge* workflow in the **Actions** tab builds all four on every push, then starts each one in a real server and client to check it loads. Download **zacs-multibench-neoforge-26.x** (one per Minecraft version) under *Artifacts*.
+
+**Building it on your own PC.** From the repository's main folder, with Java 25 installed:
+
+```
+./gradlew -p neoforge build -Pmc=26.1
+```
+
+Use `-Pmc=26.2`, `26.3` or `26.4` for the others (26.4 is the default). The jar lands in `neoforge/build/libs/`.
+
+**Installing.** Install NeoForge for your Minecraft version and put the matching jar into your `mods` folder. No other mods are needed. On a server, install it on the server and every client.
+
+**How the code is laid out.** Most of the code is in `neoforge/src/main` and is shared by all four versions. Minecraft 26.4 changed how screens draw, how slots are made and how screens are registered, so a few small classes come in two versions: `neoforge/src/before-26.4` (26.1 to 26.3) and `neoforge/src/26.4`. Minecraft 26.3 changed the loot table format, so 26.1 and 26.2 get their own copy of the Multibench's loot table from `neoforge/src/before-26.3`. Everything else in `src/main/resources` is shared with the Fabric version.
+
 The internal mod id is `zacs_multibench`. Keep it the same in every future version, or existing worlds lose their Multibenches.

@@ -1,0 +1,17 @@
+// The NeoForge version is its own Gradle build, separate from the Fabric one in the folder above.
+// Build it from the repository's root folder with:  ./gradlew -p neoforge build -Pmc=26.4
+pluginManagement {
+	repositories {
+		gradlePluginPortal()
+		maven {
+			name = 'NeoForged'
+			url = 'https://maven.neoforged.net/releases'
+		}
+	}
+}
+
+plugins {
+	id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = 'zacs-multibench-neoforge'
