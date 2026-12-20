@@ -1,6 +1,6 @@
 # Zac's Multibench
 
-By ZacMods. A Fabric mod for Minecraft **26.4**. One block that replaces your crafting table and can hold a stonecutter, smithing table, loom, cartography table, grindstone, anvil and enchanting table. Switch between them with tabs at the top of the screen.
+By ZacMods. A Fabric mod for Minecraft **26.2**. One block that replaces your crafting table and can hold a stonecutter, smithing table, loom, cartography table, grindstone, anvil and enchanting table. Switch between them with tabs at the top of the screen.
 
 ## In game
 
@@ -36,12 +36,12 @@ Sneak + right-click while holding a block places the block next to the Multibenc
 
 ## Building the .jar on GitHub
 
-The *build* workflow in the **Actions** tab runs on every push. Open the finished run and download **zacs-multibench-jar** under *Artifacts*. Inside is `zacs-multibench-1.0.0+26.4.jar`, the mod. (The `-sources.jar` is just the source code.)
+The *build* workflow in the **Actions** tab runs on every push. Open the finished run and download **zacs-multibench-jar** under *Artifacts*. Inside is `zacs-multibench-1.0.0+26.2.jar`, the mod. (The `-sources.jar` is just the source code.)
 
 To build on your own PC instead, install Java 25 and run `./gradlew build` (`gradlew.bat build` on Windows). The jar lands in `build/libs/`.
 
 ## Installing and playing
 
-Install **Fabric Loader 0.20.1+** for Minecraft 26.4. Put `zacs-multibench-1.0.0+26.4.jar` and **Fabric API** into your `mods` folder. On a server, the mod must be installed on both the server and every client.
+Install **Fabric Loader 0.20.1+** for Minecraft 26.2. Put `zacs-multibench-1.0.0+26.2.jar` and **Fabric API** into your `mods` folder. On a server, the mod must be installed on both the server and every client.
 
 The internal mod id is `zacs_multibench`. Keep it the same in every future version, or existing worlds lose their Multibenches.
