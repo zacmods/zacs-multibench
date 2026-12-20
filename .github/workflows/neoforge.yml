@@ -29,7 +29,8 @@ jobs:
       - name: build
         run: |
           chmod +x ./gradlew
-          ./gradlew -p neoforge build -Pmc=${{ matrix.mc }} --stacktrace
+          # Retry once if a download is refused (Maven Central sometimes rate-limits GitHub's runners).
+          ./gradlew -p neoforge build -Pmc=${{ matrix.mc }} --stacktrace || { sleep 30; ./gradlew -p neoforge build -Pmc=${{ matrix.mc }} --stacktrace; }
       - uses: actions/upload-artifact@v7
         with:
           name: zacs-multibench-neoforge-${{ matrix.mc }}
@@ -54,7 +55,7 @@ jobs:
         working-directory: neoforge
         run: |
           chmod +x ../gradlew
-          ../gradlew classes -Pmc=${{ matrix.mc }} --console=plain -q
+          ../gradlew classes -Pmc=${{ matrix.mc }} --console=plain -q || { sleep 30; ../gradlew classes -Pmc=${{ matrix.mc }} --console=plain -q; }
           mkdir -p run
           echo "eula=true" > run/eula.txt
           printf 'online-mode=false\n' > run/server.properties
@@ -100,7 +101,7 @@ jobs:
           DISPLAY: ':99'
         run: |
           chmod +x ../gradlew
-          ../gradlew classes -Pmc=${{ matrix.mc }} --console=plain -q
+          ../gradlew classes -Pmc=${{ matrix.mc }} --console=plain -q || { sleep 30; ../gradlew classes -Pmc=${{ matrix.mc }} --console=plain -q; }
           mkdir -p run
           printf "onboardAccessibility:false\nnarrator:0\nsoundCategory_master:0.0\npreferredGraphicsBackend:opengl\npauseOnLostFocus:false\ntutorialStep:none\n" > run/options.txt
           Xvfb :99 -screen 0 1280x720x24 > xvfb.log 2>&1 &

@@ -67,6 +67,6 @@ Use `-Pmc=26.2`, `26.3` or `26.4` for the others (26.4 is the default). The jar 
 
 **Installing.** Install NeoForge for your Minecraft version and put the matching jar into your `mods` folder. No other mods are needed. On a server, install it on the server and every client.
 
-**How the code is laid out.** Most of the code is in `neoforge/src/main` and is shared by all four versions. Minecraft 26.4 changed how screens draw, how slots are made and how screens are registered, so a few small classes come in two versions: `neoforge/src/before-26.4` (26.1 to 26.3) and `neoforge/src/26.4`. Minecraft 26.3 changed the loot table format, so 26.1 and 26.2 get their own copy of the Multibench's loot table from `neoforge/src/before-26.3`. Everything else in `src/main/resources` is shared with the Fabric version.
+**How the code is laid out.** Most of the code is in `neoforge/src/main` and is shared by all four versions. Minecraft 26.4 changed how screens draw, how slots are made and how screens are registered, so a few small classes come in two versions: `neoforge/src/before-26.4` (26.1 to 26.3) and `neoforge/src/26.4`. Minecraft 26.3 changed the loot table and advancement formats, so 26.1 and 26.2 get their own copies of the Multibench's loot table and recipe advancement from `neoforge/src/before-26.3`. Everything else in `src/main/resources` is shared with the Fabric version.
 
 The internal mod id is `zacs_multibench`. Keep it the same in every future version, or existing worlds lose their Multibenches.
