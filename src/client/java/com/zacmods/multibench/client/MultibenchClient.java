@@ -1,9 +1,7 @@
 package com.zacmods.multibench.client;
 
-import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.core.WritableRegistry;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 
 import net.fabricmc.api.ClientModInitializer;
@@ -28,10 +26,8 @@ public class MultibenchClient implements ClientModInitializer {
 	private static int boundContainerId = -1;
 
 	@Override
-	@SuppressWarnings("unchecked")
 	public void onInitializeClient() {
-		MenuScreens.register((WritableRegistry<MenuScreens.ScreenConstructor<?, ?>>) BuiltInClientRegistries.MENU_SCREEN,
-				MultibenchMod.WORKSTATIONS_MENU, WorkstationsScreen::new);
+		MenuScreens.register(MultibenchMod.WORKSTATIONS_MENU, WorkstationsScreen::new);
 
 		ClientPlayNetworking.registerGlobalReceiver(StationOpenedPayload.TYPE, (payload, context) -> pending = payload);
 
