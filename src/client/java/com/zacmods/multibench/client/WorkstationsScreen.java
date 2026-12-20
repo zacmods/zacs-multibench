@@ -2,9 +2,8 @@ package com.zacmods.multibench.client;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
-import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -46,26 +45,25 @@ public class WorkstationsScreen extends AbstractContainerScreen<WorkstationsMenu
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics) {
-		super.extractRenderState(graphics);
+	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 
 		Component hint = Component.translatable("gui.zacs_multibench.hint");
 		graphics.text(font, hint, leftPos + (imageWidth - font.width(hint)) / 2, topPos + 58, 0xFF6F6F6F, false);
 
-		SlotWidget hoveredWidget = getHoveredSlot();
-		Slot hovered = hoveredWidget != null ? hoveredWidget.slot() : null;
+		Slot hovered = hoveredSlot;
 
 		if (hovered instanceof WorkstationsMenu.StationSlot stationSlot && !hovered.hasItem() && menu.getCarried().isEmpty()) {
 			Component tip = Component.translatable("gui.zacs_multibench.empty_slot", stationSlot.station().icon().getHoverName())
 					.withStyle(ChatFormatting.GRAY);
-			graphics.setTooltipForNextFrame(font, tip, graphics.mouseX(), graphics.mouseY());
+			graphics.setTooltipForNextFrame(font, tip, mouseX, mouseY);
 		}
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics) {
-		super.extractBackground(graphics);
-		graphics.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+		super.extractBackground(graphics, mouseX, mouseY, partialTick);
+		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
 
 		// Faded picture of the workstation that belongs in each empty slot.
 		for (Slot slot : menu.slots) {

@@ -6,9 +6,9 @@ import java.util.function.IntSupplier;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
@@ -57,9 +57,9 @@ public final class StationTabs {
 		int column = 0;
 
 		for (Tab tab : tabs) {
-			tab.setVisible(tab.station.isIn(installed));
+			tab.visible = tab.station.isIn(installed);
 
-			if (tab.isVisible()) {
+			if (tab.visible) {
 				tab.column = column++;
 			}
 
@@ -86,15 +86,15 @@ public final class StationTabs {
 		}
 
 		@Override
-		protected void extractContents(GuiGraphicsExtractor graphics) {
+		protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 			place();
 
 			Identifier sprite = !active ? TAB_CURRENT : isHovered() ? TAB_HOVERED : TAB;
-			graphics.blitSprite(GuiPipeline.TEXTURED, sprite, getX(), getY(), width, height);
+			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, getX(), getY(), width, height);
 			graphics.item(icon, getX() + 2, getY() + 2);
 
 			if (isHovered()) {
-				graphics.setTooltipForNextFrame(Minecraft.getInstance().font, getMessage(), graphics.mouseX(), graphics.mouseY());
+				graphics.setTooltipForNextFrame(Minecraft.getInstance().font, getMessage(), mouseX, mouseY);
 			}
 		}
 	}
