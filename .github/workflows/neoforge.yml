@@ -38,7 +38,7 @@ jobs:
 
   server:
     needs: build
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest  # same as the Fabric boot test; 26.4 needs its newer graphics drivers to open a window
     strategy:
       fail-fast: false
       max-parallel: 2
@@ -77,7 +77,7 @@ jobs:
 
   client:
     needs: build
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest  # same as the Fabric boot test; 26.4 needs its newer graphics drivers to open a window
     strategy:
       fail-fast: false
       max-parallel: 2
