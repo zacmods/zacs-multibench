@@ -33,6 +33,12 @@ jobs:
           chmod +x ./gradlew
           # Retry once if a download is refused (Maven Central sometimes rate-limits GitHub's runners).
           ./gradlew -p forge build -Pmc=${{ matrix.mc }} --stacktrace || { sleep 30; ./gradlew -p forge build -Pmc=${{ matrix.mc }} --stacktrace; }
+      - name: show what's in the jar
+        run: |
+          JAR=$(ls forge/build/libs/*.jar | grep -v -- '-sources.jar')
+          echo "== $JAR"; unzip -l "$JAR"
+          echo "== META-INF/mods.toml"; unzip -p "$JAR" META-INF/mods.toml
+          echo "== pack.mcmeta"; unzip -p "$JAR" pack.mcmeta
       - uses: actions/upload-artifact@v7
         with:
           name: zacs-multibench-forge-${{ matrix.mc }}
