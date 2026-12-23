@@ -1,0 +1,138 @@
+plugins {
+	id 'java'
+	id 'net.minecraftforge.gradle' version '[7.0.17,8)'
+}
+
+// One source tree, four Minecraft versions. Pick one with -Pmc=26.1 (default: gradle.properties).
+// Laid out like the NeoForge version next door:
+//
+//   src/main/          code shared by every version
+//   src/before-26.4/   26.1 to 26.3: screens and buttons take the mouse position as arguments,
+//                      slots have no section, screens are registered with MenuScreens.register
+//   src/26.4/          26.4: those all changed (menu screens became a client registry)
+//   src/before-26.3/   26.1 and 26.2: older data formats for the loot table ("functions" instead of
+//                      "modifier") and the recipe advancement ("recipe" instead of "recipes")
+//
+// The textures, models, recipe and other data are shared with the Fabric version (../src/main/resources).
+//
+// forge:    the Forge build compiled against (Minecraft version - Forge version)
+// forgeMin: the oldest Forge major version for that Minecraft version, so the jar also loads on
+//           earlier hotfixes (26.1 and 26.1.1 have Forge 62 and 63; 26.4.1 has Forge 68)
+// pack:     the data pack format of that Minecraft version, for pack.mcmeta. Forge (unlike Fabric
+//           and NeoForge) ignores a mod's data and assets unless the jar has a pack.mcmeta.
+def targets = [
+	'26.1': [forge: '26.1.2-64.1.8', forgeMin: 62, pack: 101, code: 'before-26.4', oldData: true],
+	'26.2': [forge: '26.2-65.1.10',  forgeMin: 65, pack: 107, code: 'before-26.4', oldData: true],
+	'26.3': [forge: '26.3-66.1.13',  forgeMin: 66, pack: 121, code: 'before-26.4', oldData: false],
+	'26.4': [forge: '26.4-67.0.8',   forgeMin: 67, pack: 129, code: '26.4',        oldData: false],
+]
+
+def mc = providers.gradleProperty('mc').get()
+def target = targets[mc]
+if (target == null) {
+	throw new GradleException("Unknown Minecraft version '${mc}'. Use -Pmc= with one of: ${targets.keySet().join(', ')}")
+}
+
+// The jar works on every release of its Minecraft version: 26.1 covers 26.1, 26.1.1 and 26.1.2.
+def nextMinor = mc.tokenize('.').with { "${it[0]}.${(it[1] as int) + 1}" }
+def minecraftRange = "[${mc},${nextMinor})".toString()
+def forgeRange = "[${target.forgeMin},)".toString()
+
+def modVersion = "${mod_version}+${mc}".toString()
+version = modVersion
+group = mod_group
+
+base {
+	archivesName = 'zacs-multibench-forge'
+}
+
+// Mojang ships Java 25 with Minecraft 26.1 and later.
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+sourceSets.main {
+	java.srcDir("src/${target.code}/java")
+
+	if (target.oldData) {
+		resources.srcDir('src/before-26.3/resources')
+	}
+}
+
+// Copies the resources shared with the Fabric version, minus Fabric's own metadata file (and, for
+// 26.1 and 26.2, minus the files that come from src/before-26.3 instead).
+def oldData = target.oldData
+def copySharedResources = tasks.register('copySharedResources', Sync) {
+	from('../src/main/resources') {
+		exclude 'fabric.mod.json'
+
+		if (oldData) {
+			exclude 'data/zacs_multibench/loot_table/blocks/multibench.json'
+			exclude 'data/zacs_multibench/advancement/recipes/decorations/multibench.json'
+		}
+	}
+	into layout.buildDirectory.dir('generated/sharedResources')
+}
+sourceSets.main.resources.srcDir(copySharedResources)
+
+// Fills in mods.toml and pack.mcmeta.
+def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+	def replaceProperties = [
+			mod_id                 : mod_id,
+			mod_version            : modVersion,
+			minecraft_version_range: minecraftRange,
+			forge_version_range    : forgeRange,
+			pack_format            : target.pack,
+	]
+	inputs.properties replaceProperties
+	expand replaceProperties
+	from 'src/main/templates'
+	into layout.buildDirectory.dir('generated/modMetadata')
+}
+sourceSets.main.resources.srcDir(generateModMetadata)
+
+minecraft {
+	runs {
+		configureEach {
+			workingDir = layout.projectDirectory.dir('run')
+			// Fail fast if an event listener is wired up wrongly.
+			systemProperty 'eventbus.api.strictRuntimeChecks', 'true'
+		}
+
+		register('client')
+
+		register('server') {
+			args '--nogui'
+		}
+	}
+}
+
+repositories {
+	minecraft.mavenizer(it)
+	maven fg.forgeMaven
+	maven fg.minecraftLibsMaven
+	// Google's official mirror of Maven Central, tried first: GitHub's build machines often get
+	// "429 Too Many Requests" from Maven Central itself.
+	maven {
+		name = 'MavenCentralMirror'
+		url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+	}
+	mavenCentral()
+}
+
+dependencies {
+	implementation minecraft.dependency("net.minecraftforge:forge:${target.forge}")
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = 25
+	options.encoding = 'UTF-8'
+}
+
+java {
+	withSourcesJar()
+}
+
+jar {
+	from('../LICENSE') {
+		rename { "${it}_zacs-multibench" }
+	}
+}

@@ -1,0 +1,27 @@
+modLoader="javafml"
+loaderVersion="${forge_version_range}"
+license="MIT"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="Zac's Multibench"
+logoFile="assets/zacs_multibench/icon.png"
+authors="ZacMods"
+description='''
+One block that holds your crafting table, stonecutter, smithing table, loom, cartography table, grindstone, anvil and enchanting table. Switch between them with tabs.
+'''
+
+[[dependencies.${mod_id}]]
+    modId="forge"
+    mandatory=true
+    versionRange="${forge_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"

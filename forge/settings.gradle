@@ -1,0 +1,23 @@
+// The Forge version is its own Gradle build, separate from the Fabric one in the folder above.
+// Build it from the repository's root folder with:  ./gradlew -p forge build -Pmc=26.4
+pluginManagement {
+	repositories {
+		// Google's official mirror of Maven Central, tried first: GitHub's build machines often get
+		// "429 Too Many Requests" from Maven Central itself.
+		maven {
+			name = 'MavenCentralMirror'
+			url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+		}
+		gradlePluginPortal()
+		maven {
+			name = 'MinecraftForge'
+			url = 'https://maven.minecraftforge.net/'
+		}
+	}
+}
+
+plugins {
+	id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = 'zacs-multibench-forge'
