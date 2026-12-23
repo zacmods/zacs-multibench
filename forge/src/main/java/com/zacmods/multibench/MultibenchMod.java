@@ -103,7 +103,17 @@ public final class MultibenchMod {
 			MultibenchNetwork.sendStationOpened(player, new StationOpenedPayload(target.ordinal(), bench.installedMask()));
 		}
 
-		player.openMenu(new StationProvider(target, bench, switching));
+		StationProvider provider = new StationProvider(target, bench);
+
+		if (switching) {
+			// Forge's version of openMenu closes the old menu on the server only, so the client
+			// swaps screens without closing the old one first and the mouse stays where it was.
+			// (The vanilla one tells the client to close the screen, which recentres the mouse.)
+			player.openMenu(provider, extraData -> {
+			});
+		} else {
+			player.openMenu(provider);
+		}
 	}
 
 	/**
@@ -123,7 +133,7 @@ public final class MultibenchMod {
 		}
 	}
 
-	private record StationProvider(Station station, MultibenchBlockEntity bench, boolean switching) implements MenuProvider {
+	private record StationProvider(Station station, MultibenchBlockEntity bench) implements MenuProvider {
 		@Override
 		public Component getDisplayName() {
 			return station.title();
@@ -132,11 +142,6 @@ public final class MultibenchMod {
 		@Override
 		public AbstractContainerMenu createMenu(int containerId, Inventory inventory, Player player) {
 			return StationMenus.create(station, containerId, inventory, bench);
-		}
-
-		@Override
-		public boolean shouldCloseCurrentScreen() {
-			return !switching;
 		}
 	}
 }

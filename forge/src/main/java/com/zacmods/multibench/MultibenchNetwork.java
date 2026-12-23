@@ -5,7 +5,6 @@ import java.util.function.Consumer;
 import net.minecraft.server.level.ServerPlayer;
 
 import net.minecraftforge.network.ChannelBuilder;
-import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.SimpleChannel;
 
@@ -25,20 +24,18 @@ public final class MultibenchNetwork {
 	private static final SimpleChannel CHANNEL = ChannelBuilder.named(MultibenchMod.id("main"))
 			.networkProtocolVersion(PROTOCOL_VERSION)
 			.simpleChannel()
-			.messageBuilder(SwitchStationPayload.class, NetworkDirection.PLAY_TO_SERVER)
-			.codec(SwitchStationPayload.CODEC)
-			.consumerMainThread((payload, context) -> {
-				ServerPlayer player = context.getSender();
+			.play()
+				.serverbound()
+					.addMain(SwitchStationPayload.class, SwitchStationPayload.CODEC, (payload, context) -> {
+						ServerPlayer player = context.getSender();
 
-				if (player != null) {
-					MultibenchMod.handleSwitch(player, payload.station());
-				}
-			})
-			.add()
-			.messageBuilder(StationOpenedPayload.class, NetworkDirection.PLAY_TO_CLIENT)
-			.codec(StationOpenedPayload.CODEC)
-			.consumerMainThread((payload, context) -> stationOpenedHandler.accept(payload))
-			.add()
+						if (player != null) {
+							MultibenchMod.handleSwitch(player, payload.station());
+						}
+					})
+				.clientbound()
+					.addMain(StationOpenedPayload.class, StationOpenedPayload.CODEC,
+							(payload, context) -> stationOpenedHandler.accept(payload))
 			.build();
 
 	private MultibenchNetwork() {
