@@ -1,0 +1,134 @@
+# Builds the Forge version for every supported Minecraft version, then starts each one in a real
+# dedicated server and a real client (on a virtual display), like the Fabric boot test.
+# The finished jars are attached to the workflow run under "Artifacts", one per Minecraft version.
+
+name: forge
+
+on: [pull_request, push, workflow_dispatch]
+
+env:
+  MOD_ID: zacs_multibench
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        mc: ['26.1', '26.2', '26.3', '26.4']
+    steps:
+      - uses: actions/checkout@v6
+      - uses: gradle/actions/wrapper-validation@v6
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - name: setup gradle (keeps downloads between runs)
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: false
+      - name: build
+        run: |
+          chmod +x ./gradlew
+          # Retry once if a download is refused (Maven Central sometimes rate-limits GitHub's runners).
+          ./gradlew -p forge build -Pmc=${{ matrix.mc }} --stacktrace || { sleep 30; ./gradlew -p forge build -Pmc=${{ matrix.mc }} --stacktrace; }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: zacs-multibench-forge-${{ matrix.mc }}
+          path: forge/build/libs/
+
+  server:
+    needs: build
+    runs-on: ubuntu-latest  # same as the Fabric boot test; 26.4 needs its newer graphics drivers to open a window
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        mc: ['26.1', '26.2', '26.3', '26.4']
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: false
+      - name: Boot a dedicated server
+        working-directory: forge
+        run: |
+          chmod +x ../gradlew
+          ../gradlew classes -Pmc=${{ matrix.mc }} --console=plain -q || { sleep 30; ../gradlew classes -Pmc=${{ matrix.mc }} --console=plain -q; }
+          mkdir -p run
+          echo "eula=true" > run/eula.txt
+          printf 'online-mode=false\n' > run/server.properties
+          (timeout -k 30 600 ../gradlew runServer -Pmc=${{ matrix.mc }} --console=plain > server.log 2>&1; echo "BOOT-TEST EXIT $?" >> server.log) &
+          for i in $(seq 1 280); do
+            grep -qE 'Done \([0-9.]+s\)|BOOT-TEST EXIT' server.log && break
+            sleep 2
+          done
+          sleep 5
+          pkill -f 'net.minecraftforge|runServer' || true
+          sleep 3
+          echo "---- errors and warnings ----"
+          grep -E '/(ERROR|WARN)\]|Exception|Caused by' server.log | grep -vE 'Could not find a valid server icon|You are running in offline mode' | head -80 || true
+          echo "---- checks ----"
+          grep -qE 'Done \([0-9.]+s\)' server.log || { echo "Server never finished starting"; tail -80 server.log; exit 1; }
+          if grep -qE 'Minecraft Crash Report|ModLoadingException|LoadingFailedException|Mod loading has failed|Failed to load mods' server.log; then echo "Crash or mod loading error"; exit 1; fi
+          if grep -E '/(ERROR|WARN)\]' server.log | grep -F "$MOD_ID" | grep -qiE "fail|couldn|error|invalid|unknown|missing"; then echo "The game reported a problem with ${MOD_ID}'s data"; exit 1; fi
+          echo "Server started cleanly with $MOD_ID on Minecraft ${{ matrix.mc }}"
+
+  client:
+    needs: build
+    runs-on: ubuntu-latest  # same as the Fabric boot test; 26.4 needs its newer graphics drivers to open a window
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        mc: ['26.1', '26.2', '26.3', '26.4']
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: false
+      - name: Install a virtual display
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri mesa-vulkan-drivers > /dev/null
+      - name: Boot a client to the title screen
+        working-directory: forge
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          DISPLAY: ':99'
+          # GitHub's machines have no graphics card. On 26.4, let the game use software (CPU) Vulkan, as NeoForge's client test does; the setting belongs to Minecraft's renderer, not the loader.
+          JAVA_TOOL_OPTIONS: ${{ matrix.mc == '26.4' && '-Drenderpearl.vulkan.allowcpudevice=true' || '' }}
+        run: |
+          chmod +x ../gradlew
+          ../gradlew classes -Pmc=${{ matrix.mc }} --console=plain -q || { sleep 30; ../gradlew classes -Pmc=${{ matrix.mc }} --console=plain -q; }
+          mkdir -p run
+          printf "onboardAccessibility:false\nnarrator:0\nsoundCategory_master:0.0\npreferredGraphicsBackend:opengl\npauseOnLostFocus:false\ntutorialStep:none\n" > run/options.txt
+          Xvfb :99 -screen 0 1280x720x24 > xvfb.log 2>&1 &
+          sleep 2
+          (timeout -k 30 900 ../gradlew runClient -Pmc=${{ matrix.mc }} --console=plain > client.log 2>&1; echo "BOOT-TEST EXIT $?" >> client.log) &
+          for i in $(seq 1 400); do
+            grep -qE 'Created: .*textures/atlas|BOOT-TEST EXIT' client.log && break
+            sleep 2
+          done
+          # Give the title screen time to finish loading (or to crash).
+          for i in $(seq 1 45); do grep -q 'BOOT-TEST EXIT' client.log && break; sleep 2; done
+          ALIVE=1; grep -q 'BOOT-TEST EXIT' client.log && ALIVE=0
+          pkill -f 'net.minecraftforge|runClient' || true
+          sleep 3
+          echo "---- errors and warnings ----"
+          grep -E '/(ERROR|WARN)\]|Exception|Caused by' client.log | head -80 || true
+          echo "---- checks ----"
+          grep -qE 'Created: .*textures/atlas' client.log || { echo "Client never finished loading resources"; tail -80 client.log; exit 1; }
+          if grep -qE 'Minecraft Crash Report|ModLoadingException|LoadingFailedException|Mod loading has failed|Failed to load mods' client.log; then echo "Crash or mod loading error"; exit 1; fi
+          [ "$ALIVE" = 1 ] || { echo "Client exited on its own"; tail -80 client.log; exit 1; }
+          if grep -E '/(ERROR|WARN)\]' client.log | grep -F "$MOD_ID" | grep -qiE "fail|couldn|error|invalid|unknown|missing"; then echo "The game reported a problem with ${MOD_ID}'s assets"; exit 1; fi
+          echo "Client loaded cleanly with $MOD_ID on Minecraft ${{ matrix.mc }}"
