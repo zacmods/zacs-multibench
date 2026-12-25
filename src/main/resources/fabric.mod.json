@@ -16,8 +16,7 @@
 			"com.zacmods.multibench.MultibenchMod"
 		],
 		"client": [
-			"com.zacmods.multibench.client.MultibenchClient",
-			"com.zacmods.multibench.client.Probe"
+			"com.zacmods.multibench.client.MultibenchClient"
 		]
 	},
 	"mixins": [
