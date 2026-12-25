@@ -1,6 +1,6 @@
 # Zac's Multibench
 
-By ZacMods. A Fabric mod for Minecraft **1.21.6 to 1.21.10**. One block that replaces your crafting table and can hold a stonecutter, smithing table, loom, cartography table, grindstone, anvil and enchanting table. Switch between them with tabs at the top of the screen.
+By ZacMods. A Fabric mod for Minecraft **1.21.5**. One block that replaces your crafting table and can hold a stonecutter, smithing table, loom, cartography table, grindstone, anvil and enchanting table. Switch between them with tabs at the top of the screen.
 
 ## In game
 
@@ -36,12 +36,12 @@ Sneak + right-click while holding a block places the block next to the Multibenc
 
 ## Building the .jar on GitHub
 
-The *build* workflow in the **Actions** tab runs on every push. Open the finished run and download **zacs-multibench-jar** under *Artifacts*. Inside is `zacs-multibench-1.0.0+1.21.10.jar`, the mod. (The `-sources.jar` is just the source code.)
+The *build* workflow in the **Actions** tab runs on every push. Open the finished run and download **zacs-multibench-jar** under *Artifacts*. Inside is `zacs-multibench-1.0.0+1.21.5.jar`, the mod. (The `-sources.jar` is just the source code.)
 
-To build on your own PC instead, install Java 25 and run `./gradlew build` (`gradlew.bat build` on Windows). The jar lands in `build/libs/`. (Only building needs Java 25. The mod itself runs on the Java 21 that these Minecraft versions use.)
+To build on your own PC instead, install Java 25 and run `./gradlew build` (`gradlew.bat build` on Windows). The jar lands in `build/libs/`. (Only building needs Java 25. The mod itself runs on the Java 21 that Minecraft 1.21.5 uses.)
 
 ## Installing and playing
 
-Install **Fabric Loader 0.20.1+** for your Minecraft version (1.21.6 to 1.21.10). Put `zacs-multibench-1.0.0+1.21.10.jar` and **Fabric API** into your `mods` folder. On a server, the mod must be installed on both the server and every client.
+Install **Fabric Loader 0.20.1+** for Minecraft 1.21.5. Put `zacs-multibench-1.0.0+1.21.5.jar` and **Fabric API** into your `mods` folder. On a server, the mod must be installed on both the server and every client.
 
 The internal mod id is `zacs_multibench`. Keep it the same in every future version, or existing worlds lose their Multibenches.

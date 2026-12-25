@@ -4,11 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntSupplier;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
@@ -90,11 +89,11 @@ public final class StationTabs {
 			place();
 
 			ResourceLocation sprite = !active ? TAB_CURRENT : isHovered() ? TAB_HOVERED : TAB;
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, getX(), getY(), width, height);
+			graphics.blitSprite(RenderType::guiTextured, sprite, getX(), getY(), width, height);
 			graphics.renderItem(icon, getX() + 2, getY() + 2);
 
 			if (isHovered()) {
-				graphics.setTooltipForNextFrame(Minecraft.getInstance().font, getMessage(), mouseX, mouseY);
+				screen.setTooltipForNextRenderPass(getMessage());
 			}
 		}
 	}
