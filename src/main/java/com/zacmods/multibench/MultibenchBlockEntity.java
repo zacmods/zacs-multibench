@@ -2,10 +2,11 @@ package com.zacmods.multibench;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Player;
@@ -14,8 +15,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 
 /**
  * Holds the workstation blocks put into a Multibench (one slot each, see {@link Station#slot()})
@@ -102,18 +101,18 @@ public class MultibenchBlockEntity extends BlockEntity implements WorldlyContain
 	// ---------------------------------------------------------------- saving
 
 	@Override
-	protected void saveAdditional(ValueOutput output) {
-		super.saveAdditional(output);
-		ContainerHelper.saveAllItems(output, items);
-		output.putInt("last_station", lastStation.ordinal());
+	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+		super.saveAdditional(tag, registries);
+		ContainerHelper.saveAllItems(tag, items, registries);
+		tag.putInt("last_station", lastStation.ordinal());
 	}
 
 	@Override
-	protected void loadAdditional(ValueInput input) {
-		super.loadAdditional(input);
+	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+		super.loadAdditional(tag, registries);
 		items.clear();
-		ContainerHelper.loadAllItems(input, items);
-		Station station = Station.byId(input.getIntOr("last_station", 0));
+		ContainerHelper.loadAllItems(tag, items, registries);
+		Station station = Station.byId(tag.getInt("last_station"));
 		lastStation = station != null && station != Station.MANAGE ? station : Station.CRAFTING;
 	}
 
@@ -125,7 +124,7 @@ public class MultibenchBlockEntity extends BlockEntity implements WorldlyContain
 	 */
 
 	@Override
-	protected void applyImplicitComponents(DataComponentGetter components) {
+	protected void applyImplicitComponents(BlockEntity.DataComponentInput components) {
 		super.applyImplicitComponents(components);
 		items.clear();
 		components.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(items);
@@ -148,18 +147,10 @@ public class MultibenchBlockEntity extends BlockEntity implements WorldlyContain
 		builder.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(items));
 	}
 
-	/**
-	 * Minecraft spills the contents of any block that holds items when it's removed. Shulker boxes
-	 * turn that off, and so does the Multibench: the workstations leave inside the dropped item.
-	 */
 	@Override
-	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
-	}
-
-	@Override
-	public void removeComponentsFromTag(ValueOutput output) {
-		super.removeComponentsFromTag(output);
-		output.discard("Items");
+	public void removeComponentsFromTag(CompoundTag tag) {
+		super.removeComponentsFromTag(tag);
+		tag.remove("Items");
 	}
 
 	// ---------------------------------------------------------------- container

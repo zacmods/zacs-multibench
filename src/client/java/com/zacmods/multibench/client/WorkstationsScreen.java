@@ -3,9 +3,9 @@ package com.zacmods.multibench.client;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 
@@ -18,7 +18,7 @@ import com.zacmods.multibench.WorkstationsMenu;
  * block in to add that station's tab, take it out to remove it.
  */
 public class WorkstationsScreen extends AbstractContainerScreen<WorkstationsMenu> {
-	private static final Identifier TEXTURE = MultibenchMod.id("textures/gui/container/workstations.png");
+	private static final ResourceLocation TEXTURE = MultibenchMod.id("textures/gui/container/workstations.png");
 	private static final int GHOST_TINT = 0xA08B8B8B;
 
 	private StationTabs tabs;
@@ -58,7 +58,7 @@ public class WorkstationsScreen extends AbstractContainerScreen<WorkstationsMenu
 		if (hovered instanceof WorkstationsMenu.StationSlot stationSlot && !hovered.hasItem() && menu.getCarried().isEmpty()) {
 			Component tip = Component.translatable("gui.zacs_multibench.empty_slot", stationSlot.station().icon().getHoverName())
 					.withStyle(ChatFormatting.GRAY);
-			graphics.setTooltipForNextFrame(font, tip, mouseX, mouseY);
+			graphics.renderTooltip(font, tip, mouseX, mouseY);
 		}
 
 		renderTooltip(graphics, mouseX, mouseY);
@@ -66,7 +66,7 @@ public class WorkstationsScreen extends AbstractContainerScreen<WorkstationsMenu
 
 	@Override
 	protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+		graphics.blit(TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight);
 
 		// Faded picture of the workstation that belongs in each empty slot.
 		for (Slot slot : menu.slots) {
@@ -74,7 +74,8 @@ public class WorkstationsScreen extends AbstractContainerScreen<WorkstationsMenu
 				int x = leftPos + slot.x;
 				int y = topPos + slot.y;
 				graphics.renderItem(stationSlot.station().icon(), x, y);
-				graphics.fill(x, y, x + 16, y + 16, GHOST_TINT);
+				// Items are drawn in front of plain fills, so this uses the recipe book's ghost overlay.
+				graphics.fill(RenderType.guiGhostRecipeOverlay(), x, y, x + 16, y + 16, GHOST_TINT);
 			}
 		}
 	}

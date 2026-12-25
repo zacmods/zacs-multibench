@@ -42,7 +42,15 @@ public class WorkstationsMenu extends AbstractContainerMenu implements Multibenc
 			addSlot(new StationSlot(stations, i, SLOTS_X + i * 18, SLOTS_Y));
 		}
 
-		addStandardInventorySlots(inventory, 8, 84);
+		for (int row = 0; row < 3; row++) {
+			for (int column = 0; column < 9; column++) {
+				addSlot(new Slot(inventory, 9 + row * 9 + column, 8 + column * 18, 84 + row * 18));
+			}
+		}
+
+		for (int column = 0; column < 9; column++) {
+			addSlot(new Slot(inventory, column, 8 + column * 18, 142));
+		}
 	}
 
 	/** Bit mask of the stations available, read from the slots (works on the client too). */

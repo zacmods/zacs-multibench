@@ -5,10 +5,8 @@ import org.slf4j.LoggerFactory;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -34,18 +32,16 @@ public class MultibenchMod implements ModInitializer {
 	public static final String MOD_ID = "zacs_multibench";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-	public static final ResourceKey<Block> BLOCK_KEY = ResourceKey.create(Registries.BLOCK, id("multibench"));
 	public static final Block BLOCK = Registry.register(
 			BuiltInRegistries.BLOCK,
-			BLOCK_KEY,
-			new MultibenchBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CRAFTING_TABLE).setId(BLOCK_KEY))
+			id("multibench"),
+			new MultibenchBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CRAFTING_TABLE))
 	);
 
-	public static final ResourceKey<Item> ITEM_KEY = ResourceKey.create(Registries.ITEM, id("multibench"));
 	public static final Item ITEM = Registry.register(
 			BuiltInRegistries.ITEM,
-			ITEM_KEY,
-			new BlockItem(BLOCK, new Item.Properties().setId(ITEM_KEY).useBlockDescriptionPrefix())
+			id("multibench"),
+			new BlockItem(BLOCK, new Item.Properties())
 	);
 
 	public static final BlockEntityType<MultibenchBlockEntity> BLOCK_ENTITY = Registry.register(
@@ -60,8 +56,8 @@ public class MultibenchMod implements ModInitializer {
 			new MenuType<>(WorkstationsMenu::new, FeatureFlags.VANILLA_SET)
 	);
 
-	public static Identifier id(String path) {
-		return Identifier.fromNamespaceAndPath(MOD_ID, path);
+	public static ResourceLocation id(String path) {
+		return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
 	}
 
 	@Override
