@@ -38,7 +38,7 @@ Sneak + right-click while holding a block places the block next to the Multibenc
 
 The *build* workflow in the **Actions** tab runs on every push. Open the finished run and download **zacs-multibench-jar** under *Artifacts*. Inside is `zacs-multibench-1.0.0+1.21.11.jar`, the mod. (The `-sources.jar` is just the source code.)
 
-To build on your own PC instead, install Java 21 and run `./gradlew build` (`gradlew.bat build` on Windows). The jar lands in `build/libs/`.
+To build on your own PC instead, install Java 25 and run `./gradlew build` (`gradlew.bat build` on Windows). The jar lands in `build/libs/`. (Only building needs Java 25. The mod itself runs on the Java 21 that Minecraft 1.21.11 uses.)
 
 ## Installing and playing
 
