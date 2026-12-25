@@ -1,0 +1,83 @@
+plugins {
+	id 'java-library'
+	id 'net.neoforged.moddev' version '2.0.151'
+}
+
+// The textures, models, recipe and other data are shared with the Fabric version (../src/main/resources).
+def minecraftRange = "[${minecraft_version}]".toString()
+def neoRange = "[${neo_version_min},21.2)".toString()
+
+def modVersion = "${mod_version}+${minecraft_version}".toString()
+version = modVersion
+
+base {
+	archivesName = 'zacs-multibench-neoforge'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+// Copies the resources shared with the Fabric version, minus Fabric's own metadata file.
+def copySharedResources = tasks.register('copySharedResources', Sync) {
+	from('../src/main/resources') {
+		exclude 'fabric.mod.json'
+	}
+	into layout.buildDirectory.dir('generated/sharedResources')
+}
+sourceSets.main.resources.srcDir(copySharedResources)
+
+// Fills in neoforge.mods.toml.
+def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+	def replaceProperties = [
+			mod_id                 : mod_id,
+			mod_version            : modVersion,
+			minecraft_version_range: minecraftRange,
+			neo_version_range      : neoRange,
+	]
+	inputs.properties replaceProperties
+	expand replaceProperties
+	from 'src/main/templates'
+	into layout.buildDirectory.dir('generated/modMetadata')
+}
+sourceSets.main.resources.srcDir(generateModMetadata)
+
+neoForge {
+	version = neo_version
+
+	// Fail the build if the access transformer names something that doesn't exist.
+	validateAccessTransformers = true
+
+	runs {
+		client {
+			client()
+		}
+
+		server {
+			server()
+			programArgument '--nogui'
+		}
+	}
+
+	mods {
+		"${mod_id}" {
+			sourceSet(sourceSets.main)
+		}
+	}
+}
+
+neoForge.ideSyncTask generateModMetadata
+neoForge.ideSyncTask copySharedResources
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = 21
+	options.encoding = 'UTF-8'
+}
+
+java {
+	withSourcesJar()
+}
+
+jar {
+	from('../LICENSE') {
+		rename { "${it}_zacs-multibench" }
+	}
+}

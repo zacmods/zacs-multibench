@@ -44,4 +44,20 @@ To build on your own PC instead, install Java 25 and run `./gradlew build` (`gra
 
 Install **Fabric Loader 0.20.1+** for Minecraft 1.21.1. Put `zacs-multibench-1.0.0+1.21.1.jar` and **Fabric API** into your `mods` folder. On a server, the mod must be installed on both the server and every client.
 
+## NeoForge version
+
+The `neoforge` folder holds a NeoForge version of the same mod, also for Minecraft **1.21.1**. It plays exactly like the Fabric version and uses the same textures, recipe and data.
+
+**Building it on GitHub.** The *neoforge* workflow in the **Actions** tab builds it on every push, then starts it in a real server and client to check it loads. Download **zacs-multibench-neoforge-1.21.1** under *Artifacts*. Inside is `zacs-multibench-neoforge-1.0.0+1.21.1.jar`, the mod.
+
+**Building it on your own PC.** From the repository's main folder, with Java 21 or newer installed:
+
+```
+./gradlew -p neoforge build
+```
+
+The jar lands in `neoforge/build/libs/`.
+
+**Installing.** Install NeoForge 21.1.1 or newer for Minecraft 1.21.1 and put the jar into your `mods` folder. No other mods are needed. On a server, install it on the server and every client.
+
 The internal mod id is `zacs_multibench`. Keep it the same in every future version, or existing worlds lose their Multibenches.
