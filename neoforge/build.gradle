@@ -49,6 +49,7 @@ neoForge {
 	runs {
 		client {
 			client()
+			programArguments.addAll '--quickPlaySingleplayer', 'probe', '--width', '1280', '--height', '720'
 		}
 
 		server {
