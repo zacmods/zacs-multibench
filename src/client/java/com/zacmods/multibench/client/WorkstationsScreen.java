@@ -5,7 +5,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 
@@ -18,7 +18,7 @@ import com.zacmods.multibench.WorkstationsMenu;
  * block in to add that station's tab, take it out to remove it.
  */
 public class WorkstationsScreen extends AbstractContainerScreen<WorkstationsMenu> {
-	private static final Identifier TEXTURE = MultibenchMod.id("textures/gui/container/workstations.png");
+	private static final ResourceLocation TEXTURE = MultibenchMod.id("textures/gui/container/workstations.png");
 	private static final int GHOST_TINT = 0xA08B8B8B;
 
 	private StationTabs tabs;

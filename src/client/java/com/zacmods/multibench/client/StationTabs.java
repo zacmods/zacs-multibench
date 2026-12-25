@@ -9,7 +9,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -26,9 +26,9 @@ public final class StationTabs {
 	public static final int SIZE = 20;
 	public static final int SPACING = 22;
 
-	private static final Identifier TAB = Identifier.withDefaultNamespace("widget/button");
-	private static final Identifier TAB_HOVERED = Identifier.withDefaultNamespace("widget/button_highlighted");
-	private static final Identifier TAB_CURRENT = Identifier.withDefaultNamespace("widget/button_disabled");
+	private static final ResourceLocation TAB = ResourceLocation.withDefaultNamespace("widget/button");
+	private static final ResourceLocation TAB_HOVERED = ResourceLocation.withDefaultNamespace("widget/button_highlighted");
+	private static final ResourceLocation TAB_CURRENT = ResourceLocation.withDefaultNamespace("widget/button_disabled");
 
 	private final AbstractContainerScreen<?> screen;
 	private final Station current;
@@ -86,10 +86,10 @@ public final class StationTabs {
 		}
 
 		@Override
-		protected void renderContents(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+		protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
 			place();
 
-			Identifier sprite = !active ? TAB_CURRENT : isHovered() ? TAB_HOVERED : TAB;
+			ResourceLocation sprite = !active ? TAB_CURRENT : isHovered() ? TAB_HOVERED : TAB;
 			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, getX(), getY(), width, height);
 			graphics.renderItem(icon, getX() + 2, getY() + 2);
 

@@ -12,6 +12,6 @@ public interface MultibenchMenu {
 	static boolean stillValid(ContainerLevelAccess access, Player player, Station station) {
 		return access.evaluate((level, pos) -> level.getBlockEntity(pos) instanceof MultibenchBlockEntity bench
 				&& bench.has(station)
-				&& player.isWithinBlockInteractionRange(pos, 4.0), true);
+				&& player.canInteractWithBlock(pos, 4.0), true);
 	}
 }
