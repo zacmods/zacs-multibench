@@ -4,7 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -113,7 +112,7 @@ public class MultibenchBlockEntity extends BlockEntity implements WorldlyContain
 		super.loadAdditional(tag, registries);
 		items.clear();
 		ContainerHelper.loadAllItems(tag, items, registries);
-		Station station = Station.byId(tag.getIntOr("last_station", 0));
+		Station station = Station.byId(tag.getInt("last_station"));
 		lastStation = station != null && station != Station.MANAGE ? station : Station.CRAFTING;
 	}
 
@@ -125,7 +124,7 @@ public class MultibenchBlockEntity extends BlockEntity implements WorldlyContain
 	 */
 
 	@Override
-	protected void applyImplicitComponents(DataComponentGetter components) {
+	protected void applyImplicitComponents(BlockEntity.DataComponentInput components) {
 		super.applyImplicitComponents(components);
 		items.clear();
 		components.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(items);
@@ -146,14 +145,6 @@ public class MultibenchBlockEntity extends BlockEntity implements WorldlyContain
 	protected void collectImplicitComponents(DataComponentMap.Builder builder) {
 		super.collectImplicitComponents(builder);
 		builder.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(items));
-	}
-
-	/**
-	 * Minecraft spills the contents of any block that holds items when it's removed. Shulker boxes
-	 * turn that off, and so does the Multibench: the workstations leave inside the dropped item.
-	 */
-	@Override
-	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
 	}
 
 	@Override

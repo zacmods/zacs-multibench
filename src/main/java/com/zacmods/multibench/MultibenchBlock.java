@@ -1,7 +1,13 @@
 package com.zacmods.multibench;
 
+import java.util.List;
+
 import com.mojang.serialization.MapCodec;
+
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -9,7 +15,10 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.RenderShape;
@@ -50,7 +59,7 @@ public class MultibenchBlock extends BaseEntityBlock {
 	 */
 	@Override
 	public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-		if (!level.isClientSide() && player.preventsBlockDrops()
+		if (!level.isClientSide() && player.isCreative()
 				&& level.getBlockEntity(pos) instanceof MultibenchBlockEntity bench && !bench.isEmpty()) {
 			ItemStack drop = new ItemStack(MultibenchMod.ITEM);
 			drop.applyComponents(bench.collectComponents());
@@ -88,5 +97,26 @@ public class MultibenchBlock extends BaseEntityBlock {
 		stack.consume(1, player);
 		level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 1.0F, 1.0F);
 		return InteractionResult.SUCCESS;
+	}
+
+	/** Lists the workstations inside, like a shulker box. (Minecraft does this by itself from 1.21.5.) */
+	@Override
+	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+		super.appendHoverText(stack, context, tooltip, flag);
+		int shown = 0;
+		int total = 0;
+
+		for (ItemStack inside : stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyItems()) {
+			total++;
+
+			if (shown < 5) {
+				shown++;
+				tooltip.add(Component.translatable("container.shulkerBox.itemCount", inside.getHoverName(), inside.getCount()));
+			}
+		}
+
+		if (total > shown) {
+			tooltip.add(Component.translatable("container.shulkerBox.more", total - shown).withStyle(ChatFormatting.ITALIC));
+		}
 	}
 }
