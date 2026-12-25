@@ -13,7 +13,8 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"com.zacmods.multibench.MultibenchMod"
+			"com.zacmods.multibench.MultibenchMod",
+			"com.zacmods.multibench.BreakProbe"
 		],
 		"client": [
 			"com.zacmods.multibench.client.MultibenchClient"
