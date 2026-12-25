@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
@@ -66,10 +66,10 @@ public class MultibenchMod implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
-		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> output.accept(ITEM));
+		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> output.accept(ITEM));
 
-		PayloadTypeRegistry.serverboundPlay().register(SwitchStationPayload.TYPE, SwitchStationPayload.CODEC);
-		PayloadTypeRegistry.clientboundPlay().register(StationOpenedPayload.TYPE, StationOpenedPayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(SwitchStationPayload.TYPE, SwitchStationPayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(StationOpenedPayload.TYPE, StationOpenedPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(SwitchStationPayload.TYPE,
 				(payload, context) -> handleSwitch(context.player(), payload.station()));
 

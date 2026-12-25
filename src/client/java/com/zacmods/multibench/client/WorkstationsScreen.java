@@ -1,7 +1,7 @@
 package com.zacmods.multibench.client;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
@@ -24,7 +24,9 @@ public class WorkstationsScreen extends AbstractContainerScreen<WorkstationsMenu
 	private StationTabs tabs;
 
 	public WorkstationsScreen(WorkstationsMenu menu, Inventory inventory, Component title) {
-		super(menu, inventory, title, 176, 166);
+		super(menu, inventory, title);
+		imageWidth = 176;
+		imageHeight = 166;
 		inventoryLabelY = imageHeight - 94;
 	}
 
@@ -45,11 +47,11 @@ public class WorkstationsScreen extends AbstractContainerScreen<WorkstationsMenu
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+		super.render(graphics, mouseX, mouseY, partialTick);
 
 		Component hint = Component.translatable("gui.zacs_multibench.hint");
-		graphics.text(font, hint, leftPos + (imageWidth - font.width(hint)) / 2, topPos + 58, 0xFF6F6F6F, false);
+		graphics.drawString(font, hint, leftPos + (imageWidth - font.width(hint)) / 2, topPos + 58, 0xFF6F6F6F, false);
 
 		Slot hovered = hoveredSlot;
 
@@ -58,11 +60,12 @@ public class WorkstationsScreen extends AbstractContainerScreen<WorkstationsMenu
 					.withStyle(ChatFormatting.GRAY);
 			graphics.setTooltipForNextFrame(font, tip, mouseX, mouseY);
 		}
+
+		renderTooltip(graphics, mouseX, mouseY);
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-		super.extractBackground(graphics, mouseX, mouseY, partialTick);
+	protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
 		graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
 
 		// Faded picture of the workstation that belongs in each empty slot.
@@ -70,7 +73,7 @@ public class WorkstationsScreen extends AbstractContainerScreen<WorkstationsMenu
 			if (slot instanceof WorkstationsMenu.StationSlot stationSlot && !slot.hasItem()) {
 				int x = leftPos + slot.x;
 				int y = topPos + slot.y;
-				graphics.item(stationSlot.station().icon(), x, y);
+				graphics.renderItem(stationSlot.station().icon(), x, y);
 				graphics.fill(x, y, x + 16, y + 16, GHOST_TINT);
 			}
 		}

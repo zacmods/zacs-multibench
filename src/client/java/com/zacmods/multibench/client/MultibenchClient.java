@@ -54,7 +54,7 @@ public class MultibenchClient implements ClientModInitializer {
 				Station station = Station.byId(bound.station());
 				int mask = bound.mask();
 				StationTabs tabs = new StationTabs(containerScreen, station, () -> mask);
-				Screens.getWidgets(screen).addAll(tabs.widgets());
+				Screens.getButtons(screen).addAll(tabs.widgets());
 
 				int containerId = menu.containerId;
 				ScreenEvents.remove(screen).register(removed -> {

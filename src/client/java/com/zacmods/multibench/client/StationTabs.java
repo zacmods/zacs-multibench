@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.function.IntSupplier;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -86,12 +86,12 @@ public final class StationTabs {
 		}
 
 		@Override
-		protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+		protected void renderContents(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
 			place();
 
 			Identifier sprite = !active ? TAB_CURRENT : isHovered() ? TAB_HOVERED : TAB;
 			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, getX(), getY(), width, height);
-			graphics.item(icon, getX() + 2, getY() + 2);
+			graphics.renderItem(icon, getX() + 2, getY() + 2);
 
 			if (isHovered()) {
 				graphics.setTooltipForNextFrame(Minecraft.getInstance().font, getMessage(), mouseX, mouseY);
