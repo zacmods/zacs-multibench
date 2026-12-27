@@ -60,4 +60,20 @@ The jar lands in `neoforge/build/libs/`.
 
 **Installing.** Install NeoForge 21.4.0 or newer for Minecraft 1.21.4 and put the jar into your `mods` folder. No other mods are needed. On a server, install it on the server and every client.
 
+## Forge version
+
+The `forge` folder holds a Forge version of the same mod, for Minecraft **1.21.4**. It plays exactly like the Fabric and NeoForge versions and uses the same textures, recipe and data.
+
+**Building it on GitHub.** The *forge* workflow in the **Actions** tab builds it on every push, then starts it in a real server and client to check it loads. Download **zacs-multibench-forge-1.21.4** under *Artifacts*. Inside is `zacs-multibench-forge-1.0.0+1.21.4.jar`, the mod.
+
+**Building it on your own PC.** From the repository's main folder, with Java 21 or newer installed:
+
+```
+./gradlew -p forge build
+```
+
+The jar lands in `forge/build/libs/`.
+
+**Installing.** Install Forge 54 or newer for Minecraft 1.21.4 and put the jar into your `mods` folder. No other mods are needed. On a server, install it on the server and every client.
+
 The internal mod id is `zacs_multibench`. Keep it the same in every future version, or existing worlds lose their Multibenches.
