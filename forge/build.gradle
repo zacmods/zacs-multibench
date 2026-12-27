@@ -1,0 +1,95 @@
+plugins {
+	id 'java'
+	id 'net.minecraftforge.gradle' version '[7.0.17,8)'
+}
+
+// The textures, models, recipe and other data are shared with the Fabric version (../src/main/resources).
+def minecraftRange = "[${minecraft_version}]".toString()
+def forgeRange = "[${forge_version_min},)".toString()
+
+def modVersion = "${mod_version}+${minecraft_version}".toString()
+version = modVersion
+group = mod_group
+
+base {
+	archivesName = 'zacs-multibench-forge'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+// Copies the resources shared with the Fabric version, minus Fabric's own metadata file.
+def copySharedResources = tasks.register('copySharedResources', Sync) {
+	from('../src/main/resources') {
+		exclude 'fabric.mod.json'
+	}
+	into layout.buildDirectory.dir('generated/sharedResources')
+}
+sourceSets.main.resources.srcDir(copySharedResources)
+
+// Fills in mods.toml and pack.mcmeta.
+def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+	def replaceProperties = [
+			mod_id                 : mod_id,
+			mod_version            : modVersion,
+			minecraft_version_range: minecraftRange,
+			forge_version_range    : forgeRange,
+			resource_pack_format   : resource_pack_format,
+			data_pack_format       : data_pack_format,
+	]
+	inputs.properties replaceProperties
+	expand replaceProperties
+	from 'src/main/templates'
+	into layout.buildDirectory.dir('generated/modMetadata')
+}
+sourceSets.main.resources.srcDir(generateModMetadata)
+
+minecraft {
+	// Minecraft 1.21 is obfuscated; build against Mojang's own names.
+	mappings channel: 'official', version: minecraft_version
+
+	runs {
+		configureEach {
+			workingDir = layout.projectDirectory.dir('run')
+			// Fail fast if an event listener is wired up wrongly.
+			systemProperty 'eventbus.api.strictRuntimeChecks', 'true'
+		}
+
+		register('client')
+
+		register('server') {
+			args '--nogui'
+		}
+	}
+}
+
+repositories {
+	minecraft.mavenizer(it)
+	maven fg.forgeMaven
+	maven fg.minecraftLibsMaven
+	// Google's official mirror of Maven Central, tried first: GitHub's build machines often get
+	// "429 Too Many Requests" from Maven Central itself.
+	maven {
+		name = 'MavenCentralMirror'
+		url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+	}
+	mavenCentral()
+}
+
+dependencies {
+	implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = 21
+	options.encoding = 'UTF-8'
+}
+
+java {
+	withSourcesJar()
+}
+
+jar {
+	from('../LICENSE') {
+		rename { "${it}_zacs-multibench" }
+	}
+}
